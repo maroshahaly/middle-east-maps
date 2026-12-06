@@ -182,3 +182,5 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Alternative: other files (hafr/haft/hafh/hafrd/Admin) hold absolute Korean coordinates that must lie inside the bbox.
 - Next: Z6 shift +1 deg (Seoul inside) and Z7 shift +19.2 deg (Seoul just outside, lonMin 127.2).
   Z6 OK + Z7 REBOOT => start position; both REBOOT => consistency with other files.
+- Z6 (+1 deg, Seoul inside) = OK, boots and shows the map ("info incomplete" - expected: drawn map is offset 1 deg
+  from hafr/search/GPS). Large origin shift alone does NOT break start-up. Z7 pending.
