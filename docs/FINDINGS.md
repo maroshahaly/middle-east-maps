@@ -218,3 +218,7 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   (14 B from I+0xc+L*0x14): [u8 a][u8 (L+1)<<3|7][4 tiers (nx-1,ny-1)][u16 11250][u16 7500][u16 11250][u16 7500][u16 tbl].
   I[0] u16 == header u16@0x204 (index size, u16 units) - make_egypt_wide.py left it at 0x106a while header says 0x126a
   -> the new top-tier tables lie past the size the index claims. Fixed in make_egypt_wide.py; test W2 = W with I[0]=0x126a.
+- W2 = W with I[0] = 0x126a: "Navi.exe application error, system must shut down" (Korean dialog) at Preparing
+  Navigation and while browsing (Cairo 6.4 km and Seoul 200-400 m). => I[0] is read and matters; with the old value
+  (0x106a = start of the appended L0 table in W) the unit runs but shapes are not drawn. Need navi.exe to see how
+  I[0] and the tier tables are used (tests/get_navi_exe.py extracts it from the update package). Card back to W.
