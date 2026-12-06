@@ -8,6 +8,7 @@ modes:
   Z5  bounds moved 32 degrees east (same size, still far from the car)
   Z6  bounds moved 1 degree east (Seoul, the default start position, stays inside)
   Z7  bounds moved 19.2 degrees east (Seoul falls just outside, by ~0.1 degree)
+  Z8  BRIDGE: bounds stretched west to cover both Seoul and Egypt (lon 16..140, lat 13.667..49)
 """
 import sys, shutil, struct
 
@@ -30,8 +31,13 @@ elif mode in SHIFT:
     v = list(struct.unpack('<4i', KOR_BBOX))
     v[0] += SHIFT[mode]; v[2] += SHIFT[mode]    # whole map moved east, same size
     bbox, ctr = struct.pack('<4i', *v), KOR_CTR
+elif mode == 'Z8':
+    v = list(struct.unpack('<4i', KOR_BBOX))
+    e = struct.unpack('<4i', EGY_BBOX)
+    v[0], v[1] = e[0], e[1]                     # lonMin, latMin from Egypt; lonMax, latMax stay Korean
+    bbox, ctr = struct.pack('<4i', *v), KOR_CTR
 else:
-    sys.exit('mode must be Z2, Z3, Z4, Z5, Z6 or Z7')
+    sys.exit('mode must be Z2, Z3, Z4, Z5, Z6, Z7 or Z8')
 
 with open(src, 'rb') as f:
     h = f.read(0xb0)

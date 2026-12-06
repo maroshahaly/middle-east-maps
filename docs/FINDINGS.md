@@ -184,3 +184,9 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Z6 OK + Z7 REBOOT => start position; both REBOOT => consistency with other files.
 - Z6 (+1 deg, Seoul inside) = OK, boots and shows the map ("info incomplete" - expected: drawn map is offset 1 deg
   from hafr/search/GPS). Large origin shift alone does NOT break start-up. Z7 pending.
+- Z7 (+19.2 deg, Seoul just outside, lonMin 127.2) = REBOOT.
+  => CONFIRMED: start-up position (Seoul: Navi_sd.inf default or saved last position) must lie inside the hafp bbox.
+     Egypt map content is fine; it reboots only because the unit starts at Seoul.
+- Next: Z8 "bridge" = Korean hafp with bbox stretched to lon 16..140, lat 13.667..49 (contains Seoul AND Egypt).
+  If it boots and the unit takes a GPS fix in Egypt and saves it as last position, then Z3 / Egypt v1.1 should boot.
+  If the start position is always the Navi_sd.inf default, the Egypt map bbox itself must contain Seoul.
