@@ -232,3 +232,9 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Z6 video (Korean map, bbox shifted +1 deg, same size): FULL drawing - blue sea, land, green areas, roads, labels
   (Incheon/Ganghwa islands). => moving the bbox is fine; the top-tier WIDENING is what stops all area/line drawing
   (W, KW, E_noL6-wide: labels only, even sea fill missing).
+- Z6 second video: whole Korea drawn (roads, land, sea) at 6.4 km .. 50 km.
+- Hypothesis: the drawing path limits/validates the TOP tier (all Korean levels have n1 <= 2x2; W uses 4x2 / 8x4;
+  W kept I[0] = old size -> labels only; W2 with I[0] = new size -> crash). New tool tests/make_egypt_wide2.py keeps
+  the top tier and multiplies tier 2 (x4 lon, x2 lat), all tiles move into top cell (0,0), tier-1 tables rewritten
+  in place, new tier-2 tables appended, I[0] and header size updated. Tested on a synthetic file with the real dims
+  (772 tiles, 0 mismatches). Next device test: V = v1.1 through make_egypt_wide2.py.

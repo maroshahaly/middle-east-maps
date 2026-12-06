@@ -12,6 +12,7 @@ The source file is only read.
 import sys, shutil, struct
 
 WX, WY = 4, 2                       # lon 16..144, lat 13.667..56.333 -> contains Seoul
+OX, OY = 0, 0                       # where the old map sits in the new grid (in old-map widths/heights)
 SEOUL = (127.03 * 360000, 37.50 * 360000)
 NLEVELS = 7
 
@@ -46,13 +47,16 @@ def t1_entry(I, lv, L, i1):
 
 
 def main():
+    global WX, WY, OX, OY
     src, dst = sys.argv[1], sys.argv[2]
+    if len(sys.argv) > 3:               # test mode: WX WY OX OY
+        WX, WY, OX, OY = (int(v) for v in sys.argv[3:7])
     H, ioff, I, size = load(src)
     if not H.startswith(b'FORMAT_VERSION_03.05.05'):
         sys.exit('ERROR: not a FORMAT_VERSION_03.05.05 hafp')
     lon0, lat0, lon1, lat1 = struct.unpack_from('<4i', H, 0x80)
     print('source bounds lon %.3f..%.3f  lat %.3f..%.3f' % (lon0 / 360000, lon1 / 360000, lat0 / 360000, lat1 / 360000))
-    if lon0 <= SEOUL[0] <= lon1 and lat0 <= SEOUL[1] <= lat1:
+    if len(sys.argv) <= 3 and lon0 <= SEOUL[0] <= lon1 and lat0 <= SEOUL[1] <= lat1:
         sys.exit('ERROR: Seoul is already inside this map - nothing to do')
     lv = levels(I)
 
@@ -82,7 +86,7 @@ def main():
         tab = bytearray(empty * (NX * NY))
         for y in range(ny):
             for x in range(nx):
-                j = y * NX + x
+                j = (y + OY * ny) * NX + x + OX * nx
                 tab[j * 8: j * 8 + 8] = t1_entry(I, lv, L, y * nx + x)
         newI += tab
         b = L * 0x14
@@ -111,7 +115,8 @@ def main():
         f.write(b'\0' * (new_ioff - size))
         f.write(newI)
         f.seek(0x80)
-        f.write(struct.pack('<4i', lon0, lat0, lon0 + (lon1 - lon0) * WX, lat0 + (lat1 - lat0) * WY))
+        n0, a0 = lon0 - (lon1 - lon0) * OX, lat0 - (lat1 - lat0) * OY
+        f.write(struct.pack('<4i', n0, a0, n0 + (lon1 - lon0) * WX, a0 + (lat1 - lat0) * WY))
         f.seek(0x200)
         f.write(struct.pack('<I', new_ioff // 4))
         f.seek(0x204)
@@ -127,8 +132,8 @@ def main():
         for y in range(NY):
             for x in range(NX):
                 e2 = t1_entry(I2, lv2, L, y * NX + x)
-                if x < nx and y < ny:
-                    e = t1_entry(I, lv, L, y * nx + x)
+                if OX * nx <= x < (OX + 1) * nx and OY * ny <= y < (OY + 1) * ny:
+                    e = t1_entry(I, lv, L, (y - OY * ny) * nx + x - OX * nx)
                     assert e == e2, (L, x, y)
                     n_used += struct.unpack_from('<i', e, 2)[0] != -1
                 else:
