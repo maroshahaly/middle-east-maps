@@ -201,3 +201,6 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Plan B tool: tests/make_egypt_wide.py - copies Egypt v1.1, multiplies every level's top-tier grid x4 (lon) x2 (lat)
   from the same SW corner (tile size unchanged), new tier-1 tables appended in a new index at end of file,
   bbox -> lon 16..144, lat 13.667..56.333 (Seoul inside). Self-checks; tested on a synthetic hafp only.
+- *** HM_LE_3D_W (v1.1 widened to lon 16..144, lat 13.667..56.333) BOOTS on the device. ***
+  First Egypt map that opens. Only place-name labels visible, only at the ~6.4 km zoom step; nothing at other zooms,
+  no area/line drawing reported. Next: photos per zoom step to map scale -> level, check label positions vs GPS.

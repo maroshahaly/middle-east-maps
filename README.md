@@ -7,4 +7,4 @@
 - `docs/FINDINGS.md` – full reverse-engineered format notes and device test log; `docs/*_AR.*` – Arabic install/test guides.
 - No map data or firmware binaries are stored here.
 
-Status: Egypt bbox in hafp header triggers the reboot (Z-series bisection); Z6/Z7 pending - see docs/FINDINGS.md Session 7.
+Status: widened Egypt v1.1 (tests/make_egypt_wide.py) boots; only labels at one zoom show - see docs/FINDINGS.md Session 7.
