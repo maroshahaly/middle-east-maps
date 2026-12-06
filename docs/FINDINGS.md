@@ -229,3 +229,6 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   functions; the widening is consistent with every grid computation found so far. Bounds check for positions:
   FUN_0016c6xx/233030 (lonMin <= x <= lonMax ...). Start position: Navi_sd.inf [LONG]/[LAT] on DiskA (not on SD).
   Open question: do ANY bbox-modified files draw shapes (Z4/Z6 were only judged "boots")?
+- Z6 video (Korean map, bbox shifted +1 deg, same size): FULL drawing - blue sea, land, green areas, roads, labels
+  (Incheon/Ganghwa islands). => moving the bbox is fine; the top-tier WIDENING is what stops all area/line drawing
+  (W, KW, E_noL6-wide: labels only, even sea fill missing).
