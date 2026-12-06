@@ -255,3 +255,8 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   exist ONLY in the hafp header @0x80. The pan clamp 108..140 comes from somewhere else (DiskA2/navi resources,
   a derived value, or another encoding, e.g. union of hafr region bboxes). Parked; next decisive test is
   KE = 2_K (11HM_LE_3D.hafp, Korean parcels in Egypt slots) through make_egypt_wide2.py.
+- KE (2_K = real Korean parcels in Egypt slots, through make_egypt_wide2.py) = boots, NOTHING drawn in Egypt
+  (no shapes, no labels), Korean favourite 8461 km away = empty (expected). KV (same widening, Korean content at
+  Korean position) draws everything. => content is not the problem; drawing fails at the Egypt POSITION.
+  Matches the pan clamp seen in KV (108..140): some hidden bounds (not in any SD file as i32 1/360000 deg) limit
+  drawing/panning to the original Korean area. Next: find their source in navi.exe (or DiskA2 resources).
