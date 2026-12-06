@@ -5,18 +5,22 @@ of Seoul = exactly the ORIGINAL bounds 108..140. So another file holds the bound
 This scans every file under a folder for those values (i32 little-endian, 1/360000 deg) and prints
 offsets where a lon pair or lat pair appears close together. Read-only.
 
-Usage:  python find_bbox.py "D:\\K3\\SDHC"
+Usage:  python find_bbox.py "D:\\K3\\SDHC"          (first 16 MB of each file)
+        python find_bbox.py "D:\\K3\\SDHC" all      (whole files, slow)
 """
 import os, sys, struct
 
 V = {'lon108': 108 * 360000, 'lon140': 140 * 360000, 'lat27.667': 9960000, 'lat49': 49 * 360000}
 PAT = {k: struct.pack('<i', v) for k, v in V.items()}
 CHUNK = 64 << 20
+MAXB = 16 << 20   # only the first 16 MB of each file (headers); pass "all" as 2nd arg for full scan
 
 
 def scan(path):
     hits = {k: [] for k in PAT}
     size = os.path.getsize(path)
+    if MAXB:
+        size = min(size, MAXB)
     with open(path, 'rb') as f:
         pos = 0
         while pos < size:
@@ -40,10 +44,14 @@ def scan(path):
 
 
 def main():
+    global MAXB
     root = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[2] == 'all':
+        MAXB = 0
     for dp, _, fn in os.walk(root):
         for n in sorted(fn):
             p = os.path.join(dp, n)
+            print('  scanning', os.path.relpath(p, root), flush=True)
             try:
                 hits, pairs = scan(p)
             except OSError as e:
