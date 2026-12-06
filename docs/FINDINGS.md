@@ -245,3 +245,9 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Next: control tests on the KOREAN original with make_egypt_wide2.py (now takes optional WX WY; tests/KV.bat):
   KV = x4/x2 (same widening as V), K2 = x2/x1. Korea draws in KV => widening OK, Egypt content is the problem;
   K2 draws, KV not => a size limit; neither draws => any bbox-size change breaks shapes -> navi.exe draw path.
+- *** KV (Korean original through make_egypt_wide2.py 4 2, bbox lon 108..236, lat 27.667..70.333) = FULL DRAWING ***
+  (Korea roads/land/sea, Japan). => the wide2 widening is valid. But panning stops ~1700 km W / ~1000 km E of Seoul
+  = the ORIGINAL bounds 108..140: some other file holds the bounds used for panning (and probably for shape drawing).
+  Egypt (lon 25..35) lies outside those Korean bounds -> likely why V draws labels but no shapes.
+  K2 (2 1) impossible: top tier 2x2 at L4-6 must fit the multiplier (use 2 2 if needed).
+- Next: tests/find_bbox.py scans every SD file for the Korean bounds values to find that file.
