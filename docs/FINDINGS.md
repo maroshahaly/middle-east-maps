@@ -209,3 +209,8 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   2_K must be 11HM_LE_3D.hafp (228 MB). Full v1.1 (with L6) showed labels only at 6.4 km => L6 parcels draw nothing
   (near zooms use L6); without L6 the unit falls back to L5 and its labels show. Shapes fail on every level.
   Next: widened 2_K (Korean shapes in Egypt slots) to split "our shape encoding" vs "grid/widening".
+- Widened 2_K (11HM_LE_3D.hafp, real Korean parcels in Egypt slots) = boots, NOTHING drawn at 400 m / 6.4 km,
+  but the top bar shows a Korean address ("Incheon Seo-gu Geomdan 5-dong") at an Egypt cursor => the parcel IS read.
+  Real Korean shapes are not drawn either => not our shape encoding. Z8 (only bbox enlarged) also drew nothing,
+  Z6 (bbox shifted, same size) drew. => shapes need bbox SIZE 32 x 21.333 deg (tile size taken from bbox and some
+  grid count we did not change, e.g. in the header). Next: tests/hdrdump.py on Korean original vs W.
