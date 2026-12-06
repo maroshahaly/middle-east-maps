@@ -204,3 +204,8 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - *** HM_LE_3D_W (v1.1 widened to lon 16..144, lat 13.667..56.333) BOOTS on the device. ***
   First Egypt map that opens. Only place-name labels visible, only at the ~6.4 km zoom step; nothing at other zooms,
   no area/line drawing reported. Next: photos per zoom step to map scale -> level, check label positions vs GPS.
+- Widened 33HM_LE_3D.hafp (48.6 MB) - photos show EGYPTIAN labels at 400 m, 800 m, 1.6 km, 3.2 km, 6.4 km, correct
+  places (Cairo, Alexandria); still NO areas/lines at any zoom. So 48.6 MB = 3_E_noL6 (v1.1 L0-L5), not 2_K;
+  2_K must be 11HM_LE_3D.hafp (228 MB). Full v1.1 (with L6) showed labels only at 6.4 km => L6 parcels draw nothing
+  (near zooms use L6); without L6 the unit falls back to L5 and its labels show. Shapes fail on every level.
+  Next: widened 2_K (Korean shapes in Egypt slots) to split "our shape encoding" vs "grid/widening".
