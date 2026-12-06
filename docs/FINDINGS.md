@@ -214,3 +214,7 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Real Korean shapes are not drawn either => not our shape encoding. Z8 (only bbox enlarged) also drew nothing,
   Z6 (bbox shifted, same size) drew. => shapes need bbox SIZE 32 x 21.333 deg (tile size taken from bbox and some
   grid count we did not change, e.g. in the header). Next: tests/hdrdump.py on Korean original vs W.
+- hdrdump (Korean / Egypt v1.1 / W): header identical except bbox, center, index ptr/size. Index level records
+  (14 B from I+0xc+L*0x14): [u8 a][u8 (L+1)<<3|7][4 tiers (nx-1,ny-1)][u16 11250][u16 7500][u16 11250][u16 7500][u16 tbl].
+  I[0] u16 == header u16@0x204 (index size, u16 units) - make_egypt_wide.py left it at 0x106a while header says 0x126a
+  -> the new top-tier tables lie past the size the index claims. Fixed in make_egypt_wide.py; test W2 = W with I[0]=0x126a.

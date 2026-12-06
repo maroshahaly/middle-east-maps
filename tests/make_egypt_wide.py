@@ -96,6 +96,12 @@ def main():
         newI += b'\0'
     if len(newI) // 2 > 0xffff:
         sys.exit('ERROR: index too large (%d bytes)' % len(newI))
+    # the index starts with its own size (u16 units), same value as the header field @0x204
+    if struct.unpack_from('<H', I, 0)[0] == len(I) // 2:
+        struct.pack_into('<H', newI, 0, len(newI) // 2)
+        print('index size field: %#x -> %#x' % (len(I) // 2, len(newI) // 2))
+    else:
+        print('WARNING: index size field %#x differs from header %#x - left as is' % (struct.unpack_from('<H', I, 0)[0], len(I) // 2))
 
     new_ioff = (size + 3) // 4 * 4
     print('copying', src, '->', dst)
