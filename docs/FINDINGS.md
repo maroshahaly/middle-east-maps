@@ -190,3 +190,6 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Next: Z8 "bridge" = Korean hafp with bbox stretched to lon 16..140, lat 13.667..49 (contains Seoul AND Egypt).
   If it boots and the unit takes a GPS fix in Egypt and saves it as last position, then Z3 / Egypt v1.1 should boot.
   If the start position is always the Navi_sd.inf default, the Egypt map bbox itself must contain Seoul.
+- Z8 bridge (bbox lon 16..140, lat 13.667..49) = BOOTS. Map blank (stretched Korean content, expected).
+  Korean favourites shown ~8400 km away => unit accepted the Egypt GPS fix as current position (inside bbox).
+  Next: Egypt v1.1 (HM_LE_3D_v11.hafp, 312,439,140 B) after a proper shutdown on Z8, to check the saved start position.
