@@ -222,3 +222,10 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Navigation and while browsing (Cairo 6.4 km and Seoul 200-400 m). => I[0] is read and matters; with the old value
   (0x106a = start of the appended L0 table in W) the unit runs but shapes are not drawn. Need navi.exe to see how
   I[0] and the tier tables are used (tests/get_navi_exe.py extracts it from the update package). Card back to W.
+- navi.exe (md5 732d5e417c55b0d790afdfeb9e27296d) decompiled again (Ghidra 11.1.2 headless). hafp loader FUN_0016a030:
+  reads header, index (size = header u16@0x204*2), level recs at I+L*0x14 (+0xd level code, +0xe..+0x15 four tiers,
+  +0x16..+0x1c extents), I+8 = level count; tile size = (bbox*10)/(n1*n2*n3) (FUN_0016c2bc, FUN_00179348);
+  tier lookup FUN_0016b6a8; empty tier-1 entry -> u16@+6 + 1. I[0] is NOT read through the index pointer in these
+  functions; the widening is consistent with every grid computation found so far. Bounds check for positions:
+  FUN_0016c6xx/233030 (lonMin <= x <= lonMax ...). Start position: Navi_sd.inf [LONG]/[LAT] on DiskA (not on SD).
+  Open question: do ANY bbox-modified files draw shapes (Z4/Z6 were only judged "boots")?
