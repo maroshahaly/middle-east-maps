@@ -251,3 +251,7 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Egypt (lon 25..35) lies outside those Korean bounds -> likely why V draws labels but no shapes.
   K2 (2 1) impossible: top tier 2x2 at L4-6 must fit the multiplier (use 2 2 if needed).
 - Next: tests/find_bbox.py scans every SD file for the Korean bounds values to find that file.
+- find_bbox.py on D:\K3\SDHC (hafp scanned fully, other files first 16 MB): the exact Korean bounds (i32 1/360000 deg)
+  exist ONLY in the hafp header @0x80. The pan clamp 108..140 comes from somewhere else (DiskA2/navi resources,
+  a derived value, or another encoding, e.g. union of hafr region bboxes). Parked; next decisive test is
+  KE = 2_K (11HM_LE_3D.hafp, Korean parcels in Egypt slots) through make_egypt_wide2.py.
