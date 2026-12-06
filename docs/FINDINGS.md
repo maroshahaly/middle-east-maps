@@ -193,3 +193,7 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Z8 bridge (bbox lon 16..140, lat 13.667..49) = BOOTS. Map blank (stretched Korean content, expected).
   Korean favourites shown ~8400 km away => unit accepted the Egypt GPS fix as current position (inside bbox).
   Next: Egypt v1.1 (HM_LE_3D_v11.hafp, 312,439,140 B) after a proper shutdown on Z8, to check the saved start position.
+- Egypt v1.1 after Z8 run = REBOOT. Either the start position was not saved from Z8 (always Navi_sd.inf default Seoul?)
+  or v1.1 content has a second problem. Next: Z3 (Egypt bbox, Korean content) - OK => position saved, v1.1 content bad;
+  REBOOT => start position not saved -> plan B: grow the v1.1 top-tier grid (x4 lon, x2 lat from same SW origin:
+  lon 16..144, lat 13.667..56.333) so Seoul lies inside, Egypt parcels keep their tile keys, new cells empty.
