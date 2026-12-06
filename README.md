@@ -7,4 +7,4 @@
 - `docs/FINDINGS.md` – full reverse-engineered format notes and device test log; `docs/*_AR.*` – Arabic install/test guides.
 - No map data or firmware binaries are stored here.
 
-Status: v1/v1.1 boot-loop on device ("Preparing Navigation" -> reboot); diagnostic test pack (tests2) awaiting results.
+Status: Egypt bbox in hafp header triggers the reboot (Z-series bisection); Z6/Z7 pending - see docs/FINDINGS.md Session 7.

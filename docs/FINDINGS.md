@@ -170,3 +170,15 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - MAP.hdr covers only DiskA2 files (no SD map files) -> no checksum on hafp there.
 - Diagnostic pack tests2/Egypt_Tests2.zip (MD5 179fef01...): 1_C_empty, 2_K_korean_tiles (real Korean parcels w/o road table cycled into Egypt slots),
   3_E_noL6 (v1.1 L0-L5), 4_D_L0-3. Awaiting device results.
+
+## Session 7: header bisection on the ORIGINAL Korean hafp (tests/make_test_Z.py)
+- Egypt_Tests2 (C_empty, K_korean_tiles, E_noL6, D_L0-3): ALL reboot -> parcel content is not the cause.
+- Z0 untouched copy on the spare card = OK; Z1 bbox+center -> Egypt = REBOOT;
+  Z4 lonMax +1 unit = OK (no header checksum); Z2 center -> Cairo only = OK; Z3 bbox -> Egypt only = REBOOT.
+- Z5 bbox shifted +32 deg lon (140..172E, car in Egypt still outside) = REBOOT (ran longer than usual before reboot).
+  => not "car GPS inside the map". Any large move of the bbox origin breaks start-up.
+- Leading hypothesis: start-up position (Navi_sd.inf default 127 1 47 E / 37 29 42 N = Seoul, or saved last position)
+  must be inside the hafp bbox; otherwise the first MD draw fails, CNaviWidget::Draw retries 10x1s, watchdog (6 s) reboots.
+  Alternative: other files (hafr/haft/hafh/hafrd/Admin) hold absolute Korean coordinates that must lie inside the bbox.
+- Next: Z6 shift +1 deg (Seoul inside) and Z7 shift +19.2 deg (Seoul just outside, lonMin 127.2).
+  Z6 OK + Z7 REBOOT => start position; both REBOOT => consistency with other files.
