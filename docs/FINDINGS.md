@@ -197,3 +197,7 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   or v1.1 content has a second problem. Next: Z3 (Egypt bbox, Korean content) - OK => position saved, v1.1 content bad;
   REBOOT => start position not saved -> plan B: grow the v1.1 top-tier grid (x4 lon, x2 lat from same SW origin:
   lon 16..144, lat 13.667..56.333) so Seoul lies inside, Egypt parcels keep their tile keys, new cells empty.
+- Z3 after a proper Z8 run/shutdown = REBOOT => start position is NOT taken from the Z8 session; unit always starts at Seoul.
+- Plan B tool: tests/make_egypt_wide.py - copies Egypt v1.1, multiplies every level's top-tier grid x4 (lon) x2 (lat)
+  from the same SW corner (tile size unchanged), new tier-1 tables appended in a new index at end of file,
+  bbox -> lon 16..144, lat 13.667..56.333 (Seoul inside). Self-checks; tested on a synthetic hafp only.
