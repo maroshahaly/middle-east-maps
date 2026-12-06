@@ -7,7 +7,8 @@ top-tier cell (0,0); the per-tile tier-3 tables in the file are untouched.
 The old index is kept, the tier-1 tables are rewritten in place and the new tier-2 tables are appended;
 the index-size fields (header u16@0x204 and index u16@0) are updated together.
 
-Usage:  python make_egypt_wide2.py "D:\\K3\\HM_LE_3D.hafp" "D:\\K3\\HM_LE_3D_V.hafp"
+Usage:  python make_egypt_wide2.py "D:\\K3\\HM_LE_3D.hafp" "D:\\K3\\HM_LE_3D_V.hafp" [WX WY]
+(WX WY default 4 2; any source in this format works, e.g. the Korean original for control tests)
 The source file is only read.
 """
 import sys, shutil, struct
@@ -50,7 +51,10 @@ def t2_entry(I, lv, L, i1, i2):
 
 
 def main():
+    global WX, WY
     src, dst = sys.argv[1], sys.argv[2]
+    if len(sys.argv) > 4:
+        WX, WY = int(sys.argv[3]), int(sys.argv[4])
     H, I, size = load(src)
     if not H.startswith(b'FORMAT_VERSION_03.05.05'):
         sys.exit('ERROR: not a FORMAT_VERSION_03.05.05 hafp')
@@ -59,7 +63,7 @@ def main():
     lon0, lat0, lon1, lat1 = struct.unpack_from('<4i', H, 0x80)
     print('source bounds lon %.3f..%.3f  lat %.3f..%.3f' % (lon0 / 360000, lon1 / 360000, lat0 / 360000, lat1 / 360000))
     if lon0 <= SEOUL[0] <= lon1 and lat0 <= SEOUL[1] <= lat1:
-        sys.exit('ERROR: Seoul is already inside this map - nothing to do')
+        print('NOTE: Seoul is already inside this map (control test) - widening anyway')
     lv = levels(I)
 
     # an empty tier-2 entry the file already uses (offset -1)

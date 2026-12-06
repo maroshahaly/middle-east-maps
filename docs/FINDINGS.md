@@ -238,3 +238,10 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   the top tier and multiplies tier 2 (x4 lon, x2 lat), all tiles move into top cell (0,0), tier-1 tables rewritten
   in place, new tier-2 tables appended, I[0] and header size updated. Tested on a synthetic file with the real dims
   (772 tiles, 0 mismatches). Next device test: V = v1.1 through make_egypt_wide2.py.
+- V (v1.1 through make_egypt_wide2.py, tier 2 x4/x2, top tier kept) = BOOTS, same as W: Egyptian labels at the
+  right places (Qalyub, Imbaba, Kardasa, 6th October blocks), NO areas/lines/sea at any zoom; Korea area = empty.
+  => growing tier 1 or tier 2 makes no difference. Common factor of every no-shape file (Z8, W, KW, V):
+  bbox SIZE differs from the original 32 x 21.333 deg; Z6 (same size, shifted) draws.
+- Next: control tests on the KOREAN original with make_egypt_wide2.py (now takes optional WX WY; tests/KV.bat):
+  KV = x4/x2 (same widening as V), K2 = x2/x1. Korea draws in KV => widening OK, Egypt content is the problem;
+  K2 draws, KV not => a size limit; neither draws => any bbox-size change breaks shapes -> navi.exe draw path.
