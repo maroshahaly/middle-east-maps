@@ -8,6 +8,8 @@ modes:
   Z5  bounds moved 32 degrees east (same size, still far from the car)
   Z6  bounds moved 1 degree east (Seoul, the default start position, stays inside)
   Z7  bounds moved 19.2 degrees east (Seoul falls just outside, by ~0.1 degree)
+  Z9  bounds moved 12 degrees east (lon 120..152, Seoul inside); Korea is drawn at lon ~136..144,
+      i.e. across lon 140 - shows whether shapes are cut at the old Korean edge
   Z8  BRIDGE: bounds stretched west to cover both Seoul and Egypt (lon 16..140, lat 13.667..49)
 """
 import sys, shutil, struct
@@ -17,7 +19,7 @@ KOR_BBOX = bytes.fromhex('0043510240fa9700000b0103402a0d01')
 EGY_BBOX = bytes.fromhex('00e45700c0124b0000ac0701c042c000')
 KOR_CTR = bytes.fromhex('00002561b9028427ce000101')
 EGY_CTR = bytes.fromhex('00003495ab00f009a5000101')
-SHIFT = {'Z4': None, 'Z5': 32 * 360000, 'Z6': 1 * 360000, 'Z7': 6912000}   # 1/360000 degree units
+SHIFT = {'Z4': None, 'Z5': 32 * 360000, 'Z6': 1 * 360000, 'Z7': 6912000, 'Z9': 12 * 360000}   # 1/360000 degree units
 
 if mode == 'Z2':
     bbox, ctr = KOR_BBOX, EGY_CTR
@@ -37,7 +39,7 @@ elif mode == 'Z8':
     v[0], v[1] = e[0], e[1]                     # lonMin, latMin from Egypt; lonMax, latMax stay Korean
     bbox, ctr = struct.pack('<4i', *v), KOR_CTR
 else:
-    sys.exit('mode must be Z2, Z3, Z4, Z5, Z6, Z7 or Z8')
+    sys.exit('mode must be Z2, Z3, Z4, Z5, Z6, Z7, Z8 or Z9')
 
 with open(src, 'rb') as f:
     h = f.read(0xb0)

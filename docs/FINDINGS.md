@@ -260,3 +260,10 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Korean position) draws everything. => content is not the problem; drawing fails at the Egypt POSITION.
   Matches the pan clamp seen in KV (108..140): some hidden bounds (not in any SD file as i32 1/360000 deg) limit
   drawing/panning to the original Korean area. Next: find their source in navi.exe (or DiskA2 resources).
+- navi.exe (same md5) decompiled again in-session. hafp header bbox -> DAT_006d0320..32c (x10 -> 0340..034c,
+  width/height 0350/0354); only 5 functions use them (loader, tile lookup FUN_001739c4, tile size). No hard-coded
+  108/140/27.667/49 in any unit except FUN_0030d634 defaults (TPEG/traffic module, lon 108..140 lat 27..49 in 1e-5 deg,
+  overridable) - probably not the draw clip.
+- find_bbox.py now also checks 1/3600000, 1e-5, 1e-6 deg and float/double.
+- Next: Z9 = Korean original shifted +12 deg (lon 120..152, Seoul inside): Korea drawn at ~136..144 across lon 140.
+  Shapes cut at 140 => fixed clip at the old Korean edge; all drawn => clip moves with the bbox (then why not in KE?).

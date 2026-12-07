@@ -10,8 +10,20 @@ Usage:  python find_bbox.py "D:\\K3\\SDHC"          (first 16 MB of each file)
 """
 import os, sys, struct
 
-V = {'lon108': 108 * 360000, 'lon140': 140 * 360000, 'lat27.667': 9960000, 'lat49': 49 * 360000}
-PAT = {k: struct.pack('<i', v) for k, v in V.items()}
+# the same bounds in every unit seen so far: 1/360000 deg (hafp header), 1/3600000 deg (navi.exe internal = x10),
+# 1e-5 / 1e-6 deg, plus float32 / float64 degrees
+V = {}
+for unit, sc in (('u36e4', 360000), ('u36e5', 3600000), ('u1e5', 100000), ('u1e6', 1000000)):
+    V[unit + ':lon108'] = struct.pack('<i', 108 * sc)
+    V[unit + ':lon140'] = struct.pack('<i', 140 * sc)
+    V[unit + ':lat27.667'] = struct.pack('<i', round((27 + 2 / 3) * sc))
+    V[unit + ':lat49'] = struct.pack('<i', 49 * sc)
+for unit, fmt in (('f32', '<f'), ('f64', '<d')):
+    V[unit + ':lon108'] = struct.pack(fmt, 108.0)
+    V[unit + ':lon140'] = struct.pack(fmt, 140.0)
+    V[unit + ':lat27.667'] = struct.pack(fmt, 27 + 2 / 3)
+    V[unit + ':lat49'] = struct.pack(fmt, 49.0)
+PAT = V
 CHUNK = 64 << 20
 MAXB = 16 << 20   # only the first 16 MB of each file (headers); pass "all" as 2nd arg for full scan
 
@@ -34,10 +46,12 @@ def scan(path):
                     i = buf.find(p, i + 1)
             pos += CHUNK
     pairs = []
-    for a, b in (('lon108', 'lon140'), ('lat27.667', 'lat49')):
+    units = sorted({k.split(':')[0] for k in PAT})
+    for u in units:
+      for a, b in ((u + ':lon108', u + ':lon140'), (u + ':lat27.667', u + ':lat49')):
         sb = set(hits[b])
         for o in hits[a]:
-            for d in range(-16, 17, 4):
+            for d in range(-32, 33, 4):
                 if d and o + d in sb:
                     pairs.append('%s@%#x %s@%#x' % (a, o, b, o + d))
     return hits, pairs
