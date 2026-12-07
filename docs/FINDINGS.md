@@ -170,3 +170,100 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - MAP.hdr covers only DiskA2 files (no SD map files) -> no checksum on hafp there.
 - Diagnostic pack tests2/Egypt_Tests2.zip (MD5 179fef01...): 1_C_empty, 2_K_korean_tiles (real Korean parcels w/o road table cycled into Egypt slots),
   3_E_noL6 (v1.1 L0-L5), 4_D_L0-3. Awaiting device results.
+
+## Session 7: header bisection on the ORIGINAL Korean hafp (tests/make_test_Z.py)
+- Egypt_Tests2 (C_empty, K_korean_tiles, E_noL6, D_L0-3): ALL reboot -> parcel content is not the cause.
+- Z0 untouched copy on the spare card = OK; Z1 bbox+center -> Egypt = REBOOT;
+  Z4 lonMax +1 unit = OK (no header checksum); Z2 center -> Cairo only = OK; Z3 bbox -> Egypt only = REBOOT.
+- Z5 bbox shifted +32 deg lon (140..172E, car in Egypt still outside) = REBOOT (ran longer than usual before reboot).
+  => not "car GPS inside the map". Any large move of the bbox origin breaks start-up.
+- Leading hypothesis: start-up position (Navi_sd.inf default 127 1 47 E / 37 29 42 N = Seoul, or saved last position)
+  must be inside the hafp bbox; otherwise the first MD draw fails, CNaviWidget::Draw retries 10x1s, watchdog (6 s) reboots.
+  Alternative: other files (hafr/haft/hafh/hafrd/Admin) hold absolute Korean coordinates that must lie inside the bbox.
+- Next: Z6 shift +1 deg (Seoul inside) and Z7 shift +19.2 deg (Seoul just outside, lonMin 127.2).
+  Z6 OK + Z7 REBOOT => start position; both REBOOT => consistency with other files.
+- Z6 (+1 deg, Seoul inside) = OK, boots and shows the map ("info incomplete" - expected: drawn map is offset 1 deg
+  from hafr/search/GPS). Large origin shift alone does NOT break start-up. Z7 pending.
+- Z7 (+19.2 deg, Seoul just outside, lonMin 127.2) = REBOOT.
+  => CONFIRMED: start-up position (Seoul: Navi_sd.inf default or saved last position) must lie inside the hafp bbox.
+     Egypt map content is fine; it reboots only because the unit starts at Seoul.
+- Next: Z8 "bridge" = Korean hafp with bbox stretched to lon 16..140, lat 13.667..49 (contains Seoul AND Egypt).
+  If it boots and the unit takes a GPS fix in Egypt and saves it as last position, then Z3 / Egypt v1.1 should boot.
+  If the start position is always the Navi_sd.inf default, the Egypt map bbox itself must contain Seoul.
+- Z8 bridge (bbox lon 16..140, lat 13.667..49) = BOOTS. Map blank (stretched Korean content, expected).
+  Korean favourites shown ~8400 km away => unit accepted the Egypt GPS fix as current position (inside bbox).
+  Next: Egypt v1.1 (HM_LE_3D_v11.hafp, 312,439,140 B) after a proper shutdown on Z8, to check the saved start position.
+- Egypt v1.1 after Z8 run = REBOOT. Either the start position was not saved from Z8 (always Navi_sd.inf default Seoul?)
+  or v1.1 content has a second problem. Next: Z3 (Egypt bbox, Korean content) - OK => position saved, v1.1 content bad;
+  REBOOT => start position not saved -> plan B: grow the v1.1 top-tier grid (x4 lon, x2 lat from same SW origin:
+  lon 16..144, lat 13.667..56.333) so Seoul lies inside, Egypt parcels keep their tile keys, new cells empty.
+- Z3 after a proper Z8 run/shutdown = REBOOT => start position is NOT taken from the Z8 session; unit always starts at Seoul.
+- Plan B tool: tests/make_egypt_wide.py - copies Egypt v1.1, multiplies every level's top-tier grid x4 (lon) x2 (lat)
+  from the same SW corner (tile size unchanged), new tier-1 tables appended in a new index at end of file,
+  bbox -> lon 16..144, lat 13.667..56.333 (Seoul inside). Self-checks; tested on a synthetic hafp only.
+- *** HM_LE_3D_W (v1.1 widened to lon 16..144, lat 13.667..56.333) BOOTS on the device. ***
+  First Egypt map that opens. Only place-name labels visible, only at the ~6.4 km zoom step; nothing at other zooms,
+  no area/line drawing reported. Next: photos per zoom step to map scale -> level, check label positions vs GPS.
+- Widened 33HM_LE_3D.hafp (48.6 MB) - photos show EGYPTIAN labels at 400 m, 800 m, 1.6 km, 3.2 km, 6.4 km, correct
+  places (Cairo, Alexandria); still NO areas/lines at any zoom. So 48.6 MB = 3_E_noL6 (v1.1 L0-L5), not 2_K;
+  2_K must be 11HM_LE_3D.hafp (228 MB). Full v1.1 (with L6) showed labels only at 6.4 km => L6 parcels draw nothing
+  (near zooms use L6); without L6 the unit falls back to L5 and its labels show. Shapes fail on every level.
+  Next: widened 2_K (Korean shapes in Egypt slots) to split "our shape encoding" vs "grid/widening".
+- Widened 2_K (11HM_LE_3D.hafp, real Korean parcels in Egypt slots) = boots, NOTHING drawn at 400 m / 6.4 km,
+  but the top bar shows a Korean address ("Incheon Seo-gu Geomdan 5-dong") at an Egypt cursor => the parcel IS read.
+  Real Korean shapes are not drawn either => not our shape encoding. Z8 (only bbox enlarged) also drew nothing,
+  Z6 (bbox shifted, same size) drew. => shapes need bbox SIZE 32 x 21.333 deg (tile size taken from bbox and some
+  grid count we did not change, e.g. in the header). Next: tests/hdrdump.py on Korean original vs W.
+- hdrdump (Korean / Egypt v1.1 / W): header identical except bbox, center, index ptr/size. Index level records
+  (14 B from I+0xc+L*0x14): [u8 a][u8 (L+1)<<3|7][4 tiers (nx-1,ny-1)][u16 11250][u16 7500][u16 11250][u16 7500][u16 tbl].
+  I[0] u16 == header u16@0x204 (index size, u16 units) - make_egypt_wide.py left it at 0x106a while header says 0x126a
+  -> the new top-tier tables lie past the size the index claims. Fixed in make_egypt_wide.py; test W2 = W with I[0]=0x126a.
+- W2 = W with I[0] = 0x126a: "Navi.exe application error, system must shut down" (Korean dialog) at Preparing
+  Navigation and while browsing (Cairo 6.4 km and Seoul 200-400 m). => I[0] is read and matters; with the old value
+  (0x106a = start of the appended L0 table in W) the unit runs but shapes are not drawn. Need navi.exe to see how
+  I[0] and the tier tables are used (tests/get_navi_exe.py extracts it from the update package). Card back to W.
+- navi.exe (md5 732d5e417c55b0d790afdfeb9e27296d) decompiled again (Ghidra 11.1.2 headless). hafp loader FUN_0016a030:
+  reads header, index (size = header u16@0x204*2), level recs at I+L*0x14 (+0xd level code, +0xe..+0x15 four tiers,
+  +0x16..+0x1c extents), I+8 = level count; tile size = (bbox*10)/(n1*n2*n3) (FUN_0016c2bc, FUN_00179348);
+  tier lookup FUN_0016b6a8; empty tier-1 entry -> u16@+6 + 1. I[0] is NOT read through the index pointer in these
+  functions; the widening is consistent with every grid computation found so far. Bounds check for positions:
+  FUN_0016c6xx/233030 (lonMin <= x <= lonMax ...). Start position: Navi_sd.inf [LONG]/[LAT] on DiskA (not on SD).
+  Open question: do ANY bbox-modified files draw shapes (Z4/Z6 were only judged "boots")?
+- Z6 video (Korean map, bbox shifted +1 deg, same size): FULL drawing - blue sea, land, green areas, roads, labels
+  (Incheon/Ganghwa islands). => moving the bbox is fine; the top-tier WIDENING is what stops all area/line drawing
+  (W, KW, E_noL6-wide: labels only, even sea fill missing).
+- Z6 second video: whole Korea drawn (roads, land, sea) at 6.4 km .. 50 km.
+- Hypothesis: the drawing path limits/validates the TOP tier (all Korean levels have n1 <= 2x2; W uses 4x2 / 8x4;
+  W kept I[0] = old size -> labels only; W2 with I[0] = new size -> crash). New tool tests/make_egypt_wide2.py keeps
+  the top tier and multiplies tier 2 (x4 lon, x2 lat), all tiles move into top cell (0,0), tier-1 tables rewritten
+  in place, new tier-2 tables appended, I[0] and header size updated. Tested on a synthetic file with the real dims
+  (772 tiles, 0 mismatches). Next device test: V = v1.1 through make_egypt_wide2.py.
+- V (v1.1 through make_egypt_wide2.py, tier 2 x4/x2, top tier kept) = BOOTS, same as W: Egyptian labels at the
+  right places (Qalyub, Imbaba, Kardasa, 6th October blocks), NO areas/lines/sea at any zoom; Korea area = empty.
+  => growing tier 1 or tier 2 makes no difference. Common factor of every no-shape file (Z8, W, KW, V):
+  bbox SIZE differs from the original 32 x 21.333 deg; Z6 (same size, shifted) draws.
+- Next: control tests on the KOREAN original with make_egypt_wide2.py (now takes optional WX WY; tests/KV.bat):
+  KV = x4/x2 (same widening as V), K2 = x2/x1. Korea draws in KV => widening OK, Egypt content is the problem;
+  K2 draws, KV not => a size limit; neither draws => any bbox-size change breaks shapes -> navi.exe draw path.
+- *** KV (Korean original through make_egypt_wide2.py 4 2, bbox lon 108..236, lat 27.667..70.333) = FULL DRAWING ***
+  (Korea roads/land/sea, Japan). => the wide2 widening is valid. But panning stops ~1700 km W / ~1000 km E of Seoul
+  = the ORIGINAL bounds 108..140: some other file holds the bounds used for panning (and probably for shape drawing).
+  Egypt (lon 25..35) lies outside those Korean bounds -> likely why V draws labels but no shapes.
+  K2 (2 1) impossible: top tier 2x2 at L4-6 must fit the multiplier (use 2 2 if needed).
+- Next: tests/find_bbox.py scans every SD file for the Korean bounds values to find that file.
+- find_bbox.py on D:\K3\SDHC (hafp scanned fully, other files first 16 MB): the exact Korean bounds (i32 1/360000 deg)
+  exist ONLY in the hafp header @0x80. The pan clamp 108..140 comes from somewhere else (DiskA2/navi resources,
+  a derived value, or another encoding, e.g. union of hafr region bboxes). Parked; next decisive test is
+  KE = 2_K (11HM_LE_3D.hafp, Korean parcels in Egypt slots) through make_egypt_wide2.py.
+- KE (2_K = real Korean parcels in Egypt slots, through make_egypt_wide2.py) = boots, NOTHING drawn in Egypt
+  (Korean LABELS shown in Egypt: Goheung County Office, Goheungbando Island, Duwon-myeon; NO shapes), Korean favourite 8461 km away = empty (expected). KV (same widening, Korean content at
+  Korean position) draws everything. => content is not the problem; drawing fails at the Egypt POSITION.
+  Matches the pan clamp seen in KV (108..140): some hidden bounds (not in any SD file as i32 1/360000 deg) limit
+  drawing/panning to the original Korean area. Next: find their source in navi.exe (or DiskA2 resources).
+- navi.exe (same md5) decompiled again in-session. hafp header bbox -> DAT_006d0320..32c (x10 -> 0340..034c,
+  width/height 0350/0354); only 5 functions use them (loader, tile lookup FUN_001739c4, tile size). No hard-coded
+  108/140/27.667/49 in any unit except FUN_0030d634 defaults (TPEG/traffic module, lon 108..140 lat 27..49 in 1e-5 deg,
+  overridable) - probably not the draw clip.
+- find_bbox.py now also checks 1/3600000, 1e-5, 1e-6 deg and float/double.
+- Next: Z9 = Korean original shifted +12 deg (lon 120..152, Seoul inside): Korea drawn at ~136..144 across lon 140.
+  Shapes cut at 140 => fixed clip at the old Korean edge; all drawn => clip moves with the bbox (then why not in KE?).
