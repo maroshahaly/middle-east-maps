@@ -270,4 +270,4 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Report relayed via the old session (test not named, most likely Z9 - the only test pending; V was already
   recorded above with videos): map shows black and blue fills and saved-place dots, no clear features.
   Fits Z9 (Korean land/sea drawn 12 deg east of the real place). Photos/video and pan limits still needed.
-  Afterwards the SD card was NOT readable on the laptop - card problem, see below when diagnosed.
+  Afterwards the SD card was briefly not readable on the laptop; it works again (no format, nothing lost).
