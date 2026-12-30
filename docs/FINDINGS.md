@@ -296,3 +296,17 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   13.667 N, same 32 x 21.333 size = exactly the Egypt v1.1 bbox, no widening needed) and, in the same APP package,
   Navi_sd.inf [LONG]/[LAT] -> Cairo. Needs a safe way to install a modified APP.spd (install.exe formats DiskA;
   check APP.hdr checksums first). HIGH RISK of bricking - do not try without a verified recovery path.
+
+## Session 8: safe-patch study (update package checks)
+- install.md5 = MD5(install.exe) (verified). install.crc = text: line 1 = CRC32 of the rest; then per file
+  "name<TAB>size<TAB>crc32 per 32 MiB chunk..." (hdr lines verified; chunk size 32 MiB inferred from chunk counts).
+- *.hdr: "HACO STDAVN UPGRADE IMAGE", u32@0x20 = 20090316 (version), u32@0x24 = hdr size, 0x28..0x37 = MD5 of
+  hdr[0x38:] (verified for all 6 hdr; install.exe FUN_000164ec checks magic, version, size, this MD5).
+- APP.hdr file entry: [u32 usize][01 00 00 nlen][name utf16, nlen chars incl. NUL padding][MD5 16][u32 0]
+  [u32 offset in APP.spd.000][u32 usize][u32 csize]; dir entries type 0; one type-2 entry (gen30_av.rsc, 32 MiB,
+  different layout). Streams are contiguous in offset order (one gap = the type-2 file); last ends at spd size
+  (u32@0x118). Field @0x110 unknown. navi.exe @71,515,310 csize 2,255,713; Navi_sd.inf next @73,771,023 csize 1,539.
+- navi.exe patch sites (lui/ori pairs, file has 27): lon 108.0 x13, lat 27.667 x12, lon 140 (0x1cdd40/4c),
+  lat 49 (0x1cdd44/50), w 32 deg (0x1cdc50/5c), h 21.333 (0x1cdc9c/a0) - see scratch scan_imm.py logic.
+  Egypt v1.1 bbox in 1/3600000 deg: lon 57,600,000..172,800,000, lat 49,200,000..126,000,000 (same 32 x 21.333).
+- tests/pkg_verify.py: read-only check of every package checksum (run on the PC against D:\K3\SDHC).
