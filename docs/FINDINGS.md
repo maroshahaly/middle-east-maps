@@ -267,5 +267,7 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - find_bbox.py now also checks 1/3600000, 1e-5, 1e-6 deg and float/double.
 - Next: Z9 = Korean original shifted +12 deg (lon 120..152, Seoul inside): Korea drawn at ~136..144 across lon 140.
   Shapes cut at 140 => fixed clip at the old Korean edge; all drawn => clip moves with the bbox (then why not in KE?).
-- V (make_egypt_wide2.py, tier-2 widening) on device: boots; map shows black and blue fills and saved-place dots,
-  no clear features (no roads/labels reported). First time fills appear (W had only dark grey + labels). Photos needed.
+- Report relayed via the old session (test not named, most likely Z9 - the only test pending; V was already
+  recorded above with videos): map shows black and blue fills and saved-place dots, no clear features.
+  Fits Z9 (Korean land/sea drawn 12 deg east of the real place). Photos/video and pan limits still needed.
+  Afterwards the SD card was NOT readable on the laptop - card problem, see below when diagnosed.
