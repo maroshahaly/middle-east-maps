@@ -267,3 +267,5 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - find_bbox.py now also checks 1/3600000, 1e-5, 1e-6 deg and float/double.
 - Next: Z9 = Korean original shifted +12 deg (lon 120..152, Seoul inside): Korea drawn at ~136..144 across lon 140.
   Shapes cut at 140 => fixed clip at the old Korean edge; all drawn => clip moves with the bbox (then why not in KE?).
+- V (make_egypt_wide2.py, tier-2 widening) on device: boots; map shows black and blue fills and saved-place dots,
+  no clear features (no roads/labels reported). First time fills appear (W had only dark grey + labels). Photos needed.
