@@ -326,3 +326,9 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - Safe order: (1) run the ORIGINAL update once (rollback rehearsal), (2) nochange rebuild must be byte-identical
   on the PC, (3) patched package + map card V (contains Seoul, so start-up works), (4) if anything is wrong,
   re-run the original package.
+- !!! Head unit versions (System Update screen, photo 2026-12-30): S/W YD.KOR.SOP.14.052, FIRMWARE (micom)
+  YD.KOR.00.169.170531, NAVI APP YD.KOR.00.17052314. The package in D:\K3\SDHC is OLDER: S/W 14.048 (2016-12-23),
+  micom YD.KOR.00.155.161128. => do NOT run that package (downgrade incl. micom firmware). The navi.exe we
+  analysed (md5 732d5e41...) is NOT the one running in the car; pkg_patch.py sites are for the old build only.
+  The render-window code very likely exists in the newer build too, but the patch must be rebuilt from the
+  car's version: need the official 14.052 (or newer) K3 YD package. MAP VER shows empty (modified hafp on card).
