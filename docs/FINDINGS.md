@@ -356,3 +356,6 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Take-away: someone in Egypt sells "Arabic + Egypt maps" for the stock Korean K3 unit - most likely by
   cross-flashing a Middle-East (GCC) Gen3 AVN firmware + ME map (cf. the Arabic-firmware unit photos in
   previews/arabic_unit_2026-12-29). Alternative path to evaluate: obtain the ME firmware package for this unit.
+- pkg_patch.py on the real package (PC): nochange rebuild byte-identical (APP.hdr md5 32a8d69f... = original,
+  APP.spd.000 md5 83127f71...). Patched D:\K3\SDHC_EGY: navi.exe md5 1cad118c..., stream 2,255,713 -> 2,016,283,
+  APP.hdr md5 02efd532430b821f81357670de792b52, APP.spd.000 md5 fda702891e3e3e4f69b89d28cb460735, self-check OK.
