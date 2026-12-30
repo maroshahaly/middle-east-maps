@@ -1,9 +1,10 @@
 """Find navi.exe inside the head-unit update package (*.hdr + *.spd.000 ...) and save it unpacked.
 
 Usage:  python get_navi_exe.py "D:\\K3\\SDHC" "D:\\K3\\navi_out"
+        python get_navi_exe.py "D:\\K3\\SDHC" "D:\\K3\\app_out" all   (every .exe/.dll/.xml/.inf/.ini/.txt in the package)
 Only reads the package; writes navi.exe (and other found .exe/.dll/.inf named *navi*) to the output folder.
 """
-import os, sys, zlib, glob
+import os, sys, zlib, glob, re
 
 root, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -55,7 +56,13 @@ for hdr in glob.glob(os.path.join(root, '**', '*.hdr'), recursive=True):
     if not parts.files:
         continue
     H = open(hdr, 'rb').read()
-    for want in WANT:
+    wants = WANT
+    if len(sys.argv) > 3 and sys.argv[3] == 'all':
+        wants = sorted({m.group(0).decode('utf-16-le').lower() for m in
+                        re.finditer(rb'(?:[A-Za-z0-9_\-]\x00){1,60}\.\x00(?:(?:[A-Za-z]\x00){3})', H)
+                        if m.group(0).decode('utf-16-le').lower().rsplit('.', 1)[1] in ('exe', 'dll', 'xml', 'inf', 'ini', 'txt')})
+        print(len(wants), 'names in', os.path.basename(hdr))
+    for want in wants:
         low = H.lower()
         name16 = want.encode('utf-16-le')
         i = low.find(name16)

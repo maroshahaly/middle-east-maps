@@ -271,3 +271,10 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   recorded above with videos): map shows black and blue fills and saved-place dots, no clear features.
   Fits Z9 (Korean land/sea drawn 12 deg east of the real place). Photos/video and pan limits still needed.
   Afterwards the SD card was briefly not readable on the laptop; it works again (no format, nothing lost).
+- *** Z9 (Korean original, bbox +12 deg: lon 120..152) video: sea/land drawn, then a STRAIGHT VERTICAL CUT through
+  the sea ~870 km east of the cursor start; beyond it only plain background. Panning continues to ~1752 km east
+  (bbox edge 152). => shapes are clipped at a FIXED meridian near the old Korean lonMax (~140), independent of
+  the hafp bbox; labels are not clipped. Explains V/KE (Egypt outside the fixed window).
+  The only 108/140/27/49 constants in navi.exe: FUN_0030d634 (SDI/TPEG module) window lon 108..140 lat 27..49
+  (1e-5 deg), set from parameters with these defaults - check whether the map drawer reads it.
+  Next: get every .xml/.dll/.inf from APP.spd (get_navi_exe.py ... all) - md_3d_SD.xml / draw DLLs may hold the window.
