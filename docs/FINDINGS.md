@@ -340,3 +340,11 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - All map tests so far (Z*, W, V, KV, KE, Z9) ran on the 2013 car (S/W 14.052, newer navi.exe). The render
   window code was found in the 2015 build (14.048), so both builds share it. Kia's updater refuses to work
   outside Korea, so no 14.052 package is available; the patch work targets the 2015 car (14.048) only.
+- Recovery research: AVNRecovery.exe (decompiled): puts the micom in factory mode (MIM1:, cmd e0 01 64), then
+  looks for install.exe at /SD_CARD/, /DiskB/, /DiskB2/ (root), copies it to \temp\install.exe and runs it
+  (= full reinstall from the SD root package). Its launcher/trigger (BSP side) is not known yet.
+  Official Kia path: Setup > System Update > Update with the update SD (update.kia.com guide); Hyundai TSB for
+  Gen3 AVN reboot logic says the update SD starts the update automatically or via System Update.
+  Unverified forum tip (2013-era Hyundai): hold RADIO+PHONE+SETUP ~20 s for factory update mode.
+  Practical safety for the patch test: the patched build keeps Navi_sd.inf (start Seoul), so a reboot loop can be
+  broken the way Z3/Z7 were (swap the card back to a map containing Seoul), then run the original 14.048 package.
