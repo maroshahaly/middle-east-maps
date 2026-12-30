@@ -283,3 +283,16 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   an100_3d_0x.mst styles, hm_city.mst, EGL_DATA). Next: extract the DiskA2 render resources (mst/iaf) from MAP.spd
   and scan them (get_navi_exe.py ... ext:mst,iaf).
 - previews/arabic_unit_2026-12-29/: 7 user photos of an Arabic-firmware head unit (kept for later, per user).
+- res_out (an100_3d_01..04.mst from MAP.spd): no Korean bounds. iaf names not found in MAP.hdr.
+- *** ROOT CAUSE FOUND in navi.exe: the GL map renderer (FUN_001c1cc8, FUN_001c207c, FUN_001c3ea0, FUN_001c5444,
+  FUN_001c8a48, setup in FUN_001cd664) uses a HARD-CODED render grid in 1/3600000 deg:
+  origin lon 0x172c9e00 = 108.0 E, lat 99600000 = 27.667 N (also 0x172c9e64 / 0x5efc6e4 = origin + 100 units),
+  window DAT_006d5e00=108, DAT_006d1e60=27.667, DAT_006d6c08=504000000=140.0, DAT_006d1f64=0xa83a680=49.0,
+  grid size 0x6ddd000 = 115200000 = 32 deg and 76800000 = 21.333 deg (DAT_006d83e8 / DAT_006d62a0 = cells).
+  Render tiles are addressed from that fixed origin and looked up with FUN_0016c8ac (hafp tile lookup), so shapes
+  are drawn only inside lon 108..140, lat 27.667..49 whatever the hafp header says. Labels use another path.
+  This explains V, W, KE (labels only) and the Z9 cut at lon 140.
+- Consequence: no hafp-only fix can draw Egypt. Fix = patch these immediates in navi.exe (e.g. origin 16.0 E /
+  13.667 N, same 32 x 21.333 size = exactly the Egypt v1.1 bbox, no widening needed) and, in the same APP package,
+  Navi_sd.inf [LONG]/[LAT] -> Cairo. Needs a safe way to install a modified APP.spd (install.exe formats DiskA;
+  check APP.hdr checksums first). HIGH RISK of bricking - do not try without a verified recovery path.
