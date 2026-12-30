@@ -359,3 +359,4 @@ Config `Navi_sd.inf` (DiskA/application/navi):
 - pkg_patch.py on the real package (PC): nochange rebuild byte-identical (APP.hdr md5 32a8d69f... = original,
   APP.spd.000 md5 83127f71...). Patched D:\K3\SDHC_EGY: navi.exe md5 1cad118c..., stream 2,255,713 -> 2,016,283,
   APP.hdr md5 02efd532430b821f81357670de792b52, APP.spd.000 md5 fda702891e3e3e4f69b89d28cb460735, self-check OK.
+- pkg_verify on D:\K3\SDHC_EGY: 0 problems (APP.spd.000 93,577,618 B). Test plan: docs/PATCH_TEST_PLAN_AR.md.
