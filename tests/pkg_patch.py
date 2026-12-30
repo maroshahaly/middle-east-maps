@@ -174,6 +174,8 @@ def main():
     f2, r2 = raw2.split(b'\r\n', 1)
     assert f2.decode() == '%08x' % zlib.crc32(r2)
     for line in r2.decode().split('\r\n'):
+        if not line.strip():
+            continue                     # install.crc ends with an empty line
         name = line.split('\t')[0]
         if os.path.getsize(dp(name)) and crc_line(dp(name), name) != line:
             die('install.crc line for %s does not match' % name)
