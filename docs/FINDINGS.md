@@ -278,3 +278,8 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   The only 108/140/27/49 constants in navi.exe: FUN_0030d634 (SDI/TPEG module) window lon 108..140 lat 27..49
   (1e-5 deg), set from parameters with these defaults - check whether the map drawer reads it.
   Next: get every .xml/.dll/.inf from APP.spd (get_navi_exe.py ... all) - md_3d_SD.xml / draw DLLs may hold the window.
+- APP.spd fully extracted (110 files: exe/dll/xml/inf). find_bbox over all of them: the only Korean-bounds hit is
+  navi.exe FUN_0030d634 (TPEG window). md_3d_sd.xml only lists DiskA2 resources (map_3d.iaf, app_3d.iaf, fonts,
+  an100_3d_0x.mst styles, hm_city.mst, EGL_DATA). Next: extract the DiskA2 render resources (mst/iaf) from MAP.spd
+  and scan them (get_navi_exe.py ... ext:mst,iaf).
+- previews/arabic_unit_2026-12-29/: 7 user photos of an Arabic-firmware head unit (kept for later, per user).

@@ -2,6 +2,7 @@
 
 Usage:  python get_navi_exe.py "D:\\K3\\SDHC" "D:\\K3\\navi_out"
         python get_navi_exe.py "D:\\K3\\SDHC" "D:\\K3\\app_out" all   (every .exe/.dll/.xml/.inf/.ini/.txt in the package)
+        python get_navi_exe.py "D:\\K3\\SDHC" "D:\\K3\\res_out" ext:mst,iaf   (only these extensions)
 Only reads the package; writes navi.exe (and other found .exe/.dll/.inf named *navi*) to the output folder.
 """
 import os, sys, zlib, glob, re
@@ -57,10 +58,13 @@ for hdr in glob.glob(os.path.join(root, '**', '*.hdr'), recursive=True):
         continue
     H = open(hdr, 'rb').read()
     wants = WANT
-    if len(sys.argv) > 3 and sys.argv[3] == 'all':
+    exts = ('exe', 'dll', 'xml', 'inf', 'ini', 'txt')
+    if len(sys.argv) > 3 and sys.argv[3].startswith('ext:'):
+        exts = tuple(sys.argv[3][4:].lower().split(','))
+    if len(sys.argv) > 3 and (sys.argv[3] == 'all' or sys.argv[3].startswith('ext:')):
         wants = sorted({m.group(0).decode('utf-16-le').lower() for m in
                         re.finditer(rb'(?:[A-Za-z0-9_\-]\x00){1,60}\.\x00(?:(?:[A-Za-z]\x00){3})', H)
-                        if m.group(0).decode('utf-16-le').lower().rsplit('.', 1)[1] in ('exe', 'dll', 'xml', 'inf', 'ini', 'txt')})
+                        if m.group(0).decode('utf-16-le').lower().rsplit('.', 1)[1] in exts})
         print(len(wants), 'names in', os.path.basename(hdr))
     for want in wants:
         low = H.lower()
