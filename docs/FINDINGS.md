@@ -332,3 +332,8 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   analysed (md5 732d5e41...) is NOT the one running in the car; pkg_patch.py sites are for the old build only.
   The render-window code very likely exists in the newer build too, but the patch must be rebuilt from the
   car's version: need the official 14.052 (or newer) K3 YD package. MAP VER shows empty (modified hafp on card).
+- CORRECTION: there are TWO cars. The 14.052 screen is a K3 2013 that uses the user's card. The user's own
+  K3 2015 shows S/W YD.KOR.SOP.14.048, FIRMWARE YD.KOR.00.155.161128, NAVI APP YD.KOR.00.16121409,
+  MAP KOR.09.52.54.102 = exactly the package in D:\K3\SDHC (module.ini micom 155.161128, mapmodule.bin
+  KOR.09.52.54.102). => the analysed navi.exe / pkg_patch.py match the 2015 car; that package is also its
+  rollback. Never install it on the 2013 car (14.052, newer micom 170531).
