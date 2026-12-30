@@ -360,3 +360,4 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   APP.spd.000 md5 83127f71...). Patched D:\K3\SDHC_EGY: navi.exe md5 1cad118c..., stream 2,255,713 -> 2,016,283,
   APP.hdr md5 02efd532430b821f81357670de792b52, APP.spd.000 md5 fda702891e3e3e4f69b89d28cb460735, self-check OK.
 - pkg_verify on D:\K3\SDHC_EGY: 0 problems (APP.spd.000 93,577,618 B). Test plan: docs/PATCH_TEST_PLAN_AR.md.
+- Card I:\ (2026-12-30): pkg_verify quick = 0 problems; root package is the original 14.048 (APP.spd.000 93,817,048, CRC32 520f8e14 = D:\K3\SDHC). Map on card = V.
