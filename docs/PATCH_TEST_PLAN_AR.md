@@ -16,7 +16,7 @@
 بيتغيّر 3 ملفات بس في أول الكارت:
 ```powershell
 Copy-Item D:\K3\SDHC_EGY\APP.hdr, D:\K3\SDHC_EGY\APP.spd.000, D:\K3\SDHC_EGY\install.crc I:\ -Force
-python D:\K3\pkg_verify.py "I:\"
+python D:\K3\pkg_verify.py I:\
 ```
 لازم آخر سطر يكون `done, 0 problem(s)`. ولو لأ، ما تكمّلش.
 
@@ -31,7 +31,7 @@ python D:\K3\pkg_verify.py "I:\"
 2. **رجّع الـ3 ملفات الأصلية:**
 ```powershell
 Copy-Item D:\K3\SDHC\APP.hdr, D:\K3\SDHC\APP.spd.000, D:\K3\SDHC\install.crc I:\ -Force
-python D:\K3\pkg_verify.py "I:\"
+python D:\K3\pkg_verify.py I:\
 ```
 3. Setup، ثم System Update، ثم Update. الجهاز هيرجع زي ما كان بالظبط (14.048).
 4. لو القائمة ما بتظهرش خالص: كارت التحديث الأصلي في الجهاز وهو بيقوم (ممكن يبدأ لوحده)،
