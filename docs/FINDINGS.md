@@ -348,3 +348,11 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   Unverified forum tip (2013-era Hyundai): hold RADIO+PHONE+SETUP ~20 s for factory update mode.
   Practical safety for the patch test: the patched build keeps Navi_sd.inf (start Seoul), so a reboot loop can be
   broken the way Z3/Z7 were (swap the card back to a map containing Seoul), then run the original 14.048 package.
+- YouTube playlist PLpCj2ZVjaL32UE4aOLA26V-WH-TyDy2ln "تعريب شاشات كيا K3 2013-2018" (channel EgyMods, 11 videos,
+  2023-2024): all are 14-19 s promo clips with background music; descriptions = only a WhatsApp number and the
+  unit name (stock Kia K3 Korean AVN, iNavi RS/R100, iNavi NS/RS, Finedrive BF300, Android iNavi). Auto-captions
+  of the 4 reachable videos are song lyrics - no technical content. 7 videos blocked by YouTube's bot check
+  from this cloud IP; video frames not reachable (googlevideo hosts not allowed).
+  Take-away: someone in Egypt sells "Arabic + Egypt maps" for the stock Korean K3 unit - most likely by
+  cross-flashing a Middle-East (GCC) Gen3 AVN firmware + ME map (cf. the Arabic-firmware unit photos in
+  previews/arabic_unit_2026-12-29). Alternative path to evaluate: obtain the ME firmware package for this unit.
