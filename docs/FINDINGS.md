@@ -310,3 +310,19 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   lat 49 (0x1cdd44/50), w 32 deg (0x1cdc50/5c), h 21.333 (0x1cdc9c/a0) - see scratch scan_imm.py logic.
   Egypt v1.1 bbox in 1/3600000 deg: lon 57,600,000..172,800,000, lat 49,200,000..126,000,000 (same 32 x 21.333).
 - tests/pkg_verify.py: read-only check of every package checksum (run on the PC against D:\K3\SDHC).
+- pkg_verify.py on the real D:\K3\SDHC: 0 problems - all install.crc chunk CRCs (32 MiB), all hdr MD5s and all
+  565 APP files (zlib -> size + MD5) match. Field @0x110 (+0x114 hi) = total bytes for the progress bar only
+  (install.exe divides written*100 by it) - unchanged when navi.exe keeps its size. Original navi.exe stream is
+  not Python-zlib reproducible (irrelevant: any valid zlib stream is accepted).
+- install.ini: per-module install/format flags ([app] install=1 format=1, [map] format=1, [bsp] ...).
+- Update is started by modemanager.exe (DiskA app, not navi) / micom packet 0x33 "target sdcard"; it looks for
+  install.exe + install.md5 on SD_CARD / USB / DiskB. Recovery copies: \DiskA5\install\install.a, AVNRecovery.exe
+  ("/emergency", micom factory mode). A crash of navi.exe alone should not block the update path.
+- tests/pkg_patch.py: builds a copy of the package with navi.exe's render grid moved to lon 16..48, lat 13.667..35
+  (25 lui/ori pairs, each checked first; refuses any other navi.exe), recompresses navi.exe, shifts later
+  offsets, fixes APP.hdr MD5, spd size and install.crc, then re-verifies everything. "nochange" mode rebuilds
+  byte-identically. Tested on a synthetic package (real APP.hdr layout + real navi.exe): nochange identical,
+  patched package passes pkg_verify (0 problems), 75 bytes of navi.exe changed.
+- Safe order: (1) run the ORIGINAL update once (rollback rehearsal), (2) nochange rebuild must be byte-identical
+  on the PC, (3) patched package + map card V (contains Seoul, so start-up works), (4) if anything is wrong,
+  re-run the original package.
