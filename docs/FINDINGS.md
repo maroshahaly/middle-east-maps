@@ -337,3 +337,6 @@ Config `Navi_sd.inf` (DiskA/application/navi):
   MAP KOR.09.52.54.102 = exactly the package in D:\K3\SDHC (module.ini micom 155.161128, mapmodule.bin
   KOR.09.52.54.102). => the analysed navi.exe / pkg_patch.py match the 2015 car; that package is also its
   rollback. Never install it on the 2013 car (14.052, newer micom 170531).
+- All map tests so far (Z*, W, V, KV, KE, Z9) ran on the 2013 car (S/W 14.052, newer navi.exe). The render
+  window code was found in the 2015 build (14.048), so both builds share it. Kia's updater refuses to work
+  outside Korea, so no 14.052 package is available; the patch work targets the 2015 car (14.048) only.
